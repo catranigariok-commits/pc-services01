@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUKUNA PC Services</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f0f0f;color:white}
+header{background:black;padding:20px;text-align:center;font-size:26px;color:violet}
+.container{padding:20px;max-width:900px;margin:auto}
+.card{background:#1a1a1a;padding:20px;margin:15px 0;border-radius:15px;box-shadow:0 0 15px rgba(138,43,226,0.3)}
+button{background:violet;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;color:black;font-weight:bold}
+input,textarea{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:none}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>SUKUNA | Услуги ПК</header>
+
+<div class="container">
+
+<div class="card">
+<h2>💻 Услуги</h2>
+<ul id="servicesList"></ul>
+</div>
+
+<div class="card">
+<h2>📩 Оставить заявку</h2>
+<input type="text" id="clientName" placeholder="Твоё имя">
+<textarea id="clientRequest" placeholder="Что нужно сделать"></textarea>
+<button onclick="sendRequest()">Отправить</button>
+<p id="status"></p>
+</div>
+
+<div class="card" id="loginBlock">
+<h2>🔐 Вход админа</h2>
+<input type="password" id="adminPass" placeholder="Пароль">
+<button onclick="login()">Войти</button>
+</div>
+
+<div class="card hidden" id="adminPanel">
+<h2>⚙️ Админ панель</h2>
+<input type="text" id="serviceInput" placeholder="Новая услуга">
+<button onclick="addService()">Добавить услугу</button>
+</div>
+
+<div class="card">
+<h2>📱 Контакты</h2>
+<p>Telegram: @your_nick</p>
+</div>
+
+</div>
+
+<script>
+// ВСТАВЬ СЮДА СВОИ ДАННЫЕ
+const BOT_TOKEN = "YOUR_BOT_TOKEN";
+const CHAT_ID = "YOUR_CHAT_ID";
+
+let services = [
+"Установка Windows",
+"Сборка ПК",
+"Чистка ПК",
+"Установка драйверов"
+];
+
+function renderServices(){
+let list=document.getElementById('servicesList');
+list.innerHTML='';
+services.forEach(s=>{
+let li=document.createElement('li');
+li.textContent=s;
+list.appendChild(li);
+});
+}
+
+function addService(){
+let input=document.getElementById('serviceInput');
+if(input.value.trim()!==''){
+services.push(input.value);
+renderServices();
+input.value='';
+}
+}
+
+async function sendRequest(){
+let name=document.getElementById('clientName').value;
+let req=document.getElementById('clientRequest').value;
+
+if(!name || !req){
+alert('Заполни все поля');
+return;
+}
+
+let text = `🔥 Новая заявка:\n👤 ${name}\n💻 ${req}`;
+
+try{
+await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+chat_id:CHAT_ID,
+text:text
+})
+});
+
+document.getElementById('status').textContent='Заявка отправлена!';
+}catch(e){
+document.getElementById('status').textContent='Ошибка отправки';
+}
+}
+
+function login(){
+let pass=document.getElementById('adminPass').value;
+if(pass==='1234'){
+document.getElementById('adminPanel').classList.remove('hidden');
+document.getElementById('loginBlock').classList.add('hidden');
+}else{
+alert('Неверный пароль');
+}
+}
+
+renderServices();
+</script>
+
+</body>
+</html>
